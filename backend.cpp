@@ -6,7 +6,6 @@
 #include <unordered_map>
 #include <queue>     // queue per la BFS
 
-
 using namespace std;
 
 using Arco = pair<int, double>;   // prossimo nodo, peso
@@ -20,25 +19,20 @@ int N;                                // numero di nodi
 int M;                                // numero di archi
 
 
-bool leggiGrafoPesato(const char* nomeFile, bool orientato = false) {
+bool leggiGrafoPesato(const string& nomeFile, bool orientato = false) {
     
     ifstream inputcsv(nomeFile);
     N=M=0;
 
-    // ----------- Checks ----------------
-
-    // Check 1: riesco ad aprirlo?
+    // Check: riesco ad aprirlo?
     if (!inputcsv) {
-        cerr << "Errore: impossibile aprire il file.\n";
+        cerr << "Errore: non riesco ad aprire il file" << nomeFile << endl;
         return 1;
     }
 
-    // Check 2: tolgo intestazione (chiamata a vuoto)
+    // Tolgo intestazione (chiamata a vuoto)
     string intestazione;
-    if (!getline(inputcsv, intestazione)) {
-        cerr << "Errore: file vuoto o intestazione mancante.\n";
-        return 1;
-    }
+    getline(inputcsv, intestazione);
 
 
     // ------------ Read ----------
@@ -149,7 +143,7 @@ void BFS(int s) {
 
         }
     } 
-    cout << endl << "Nodi raggiunti: " << raggiunti << "  /  " << N << endl;
+    cout << endl << "Nodi raggiunti: " << raggiunti << "  su  " << N << endl;
     cout << "Connesso: " << boolalpha << (raggiunti == N) << endl;
 
     
@@ -158,16 +152,29 @@ void BFS(int s) {
 }
 
 
+
 int main(){
 
-    /*
+    string comando;
     string nomeFile;
-    cout << "Enter the file name: ";
-    cin >> nomeFile;
-    leggiGrafo(nomeFile);
-    */
+    string funzione;
+    int arg;
 
-    leggiGrafoPesato("./dati/rurale_estratto.csv");
-    BFS(1);   
+    getline(cin, comando);
+    stringstream stream_comando(comando);
+
+    getline(stream_comando, funzione, ' ');
+    getline(stream_comando, nomeFile, ' ');
+    stream_comando >> arg;
+
+    cout << "Funzione: " << funzione << endl;
+    cout << "Filename: " << nomeFile << endl;
+    cout << "Argomento: " << arg << endl;
+
+    // per ora sto testando il passaggio solo del nome del file e dell'argomento, che sono i più facili
+    // dopo, testerò il passaggio anche del nome della funzione (adesso è inuile, qualunque cosa gli passo chiama sempre BFS)
+    leggiGrafoPesato(nomeFile);
+    BFS(arg);   
+
     return 0;
 }
