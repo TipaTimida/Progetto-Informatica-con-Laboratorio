@@ -19,13 +19,9 @@ int N;                                // numero di nodi
 int M;                                // numero di archi
 
 
-void doNothing(int){
-    // se voglio solo leggere il grafo, che è una cosa che faccio di default
-    // accetta un int solo per uniformità con le altre funzioni, è più facile fare la chiamata
-    return;
-}
+bool orientato = false;    // di default, non è orientato (se servità, creerè una funzione per modificarlo)         
 
-bool leggiGrafoPesato(const string& nomeFile, bool orientato = false) {
+void creaGrafoPesato(const string& nomeFile) {
     
     ifstream inputcsv(nomeFile);
     N=M=0;
@@ -33,7 +29,7 @@ bool leggiGrafoPesato(const string& nomeFile, bool orientato = false) {
     // Check: riesco ad aprirlo?
     if (!inputcsv) {
         cerr << "Errore: non riesco ad aprire il file" << nomeFile << endl;
-        return 1;
+        return;
     }
 
     // Tolgo intestazione (chiamata a vuoto)
@@ -86,15 +82,28 @@ bool leggiGrafoPesato(const string& nomeFile, bool orientato = false) {
         G[u].push_back(make_pair(v,peso));  
         G[v].push_back(make_pair(u,peso));  
 
-        
     }
+    cout << "dimensione: " << N << endl;
 
-    return true;
+    return;
 }
 
 
+void leggiGrafoPesato() {
+    int v;
+    int peso;
 
-
+    cout << "dimensione: " << N << endl;
+    
+    for (int u = 0; u < N; ++u) {
+        for (auto it = G[u].begin(); it != G[u].end(); ++it) {
+            v = it->first;  
+            peso = it->second;
+            cout << u << " " << v << " " << peso << endl;
+        }
+    }
+    return;
+}
 
 
 constexpr int MAXN = 1000;
@@ -157,48 +166,37 @@ void BFS(int s) {
 
 }
 
-void comunicaFrontend(){
+void functionCaller(const string& funzione, const string& args){
+    if (funzione=="CREATE")
+        creaGrafoPesato(args);  // args è il filename
+    else if (funzione=="READ")
+        leggiGrafoPesato();
+    else if (funzione=="BFS")
+        BFS(stoi(args));  // string to integer, it's the starting node
+    else
+        cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
+    
+    return;
 
-}
+}       
+
 
 int main(){
 
 
     string comando;
-    string nomeFile;
     string funzione;
+    string args;
 
-    int arg;
+    // Ascolta sull'input stream
+    while (getline(cin, comando)) {
+        stringstream stream_comando(comando);
+        getline(stream_comando, funzione, ' ');
+        getline(stream_comando >> std::ws, args);  // legge tutto il resto della riga
+        functionCaller(funzione, args);
 
-    getline(cin, comando);
-    stringstream stream_comando(comando);
-
-    getline(stream_comando, funzione, ' ');
-    getline(stream_comando, nomeFile, ' ');
-    stream_comando >> arg;
-
-    cout << "Funzione: " << funzione << endl;
-    cout << "Filename: " << nomeFile << endl;
-    cout << "Argomento: " << arg << endl;
-
-
-    // Dizionario di function pointers, per associare il nome della funzione passato a cosa chiamare
-    using FuncPtr = void (*)(int);
-    std::unordered_map<std::string, FuncPtr> dict_funzioni = {
-        {"BFS", BFS},
-        {"Leggi", doNothing}
-    };
-
-    // cerca l'entry del dizionario con la funzione richiesta 
-    // se non c'è, dai errore
-    auto entry = dict_funzioni.find(funzione);
-    if (entry == dict_funzioni.end()) {
-        cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
-        return 1;
+        cout << "__END__\n" << std::flush;   // per far capire al notebook wuando smettere di leggere
     }
-
-    leggiGrafoPesato(nomeFile);
-    entry->second(arg);  // call the selected function
 
     return 0;
 }
