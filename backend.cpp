@@ -4,11 +4,13 @@
 #include <sstream>
 #include <vector>
 #include <unordered_map>
+#include <queue>     // queue per la BFS
+
 
 using namespace std;
 
-
-using GrafoPesato = vector<vector<pair<int, double>>>;   
+using Arco = pair<int, double>;   // prossimo nodo, peso
+using GrafoPesato = vector<vector<Arco>>;   
 // è un vettore di vettori: ogni vettore è una lista di adianceza, e ogni suo elemento è una dupla (nodo, peso)
 GrafoPesato G;
 
@@ -81,8 +83,9 @@ bool leggiGrafoPesato(const char* nomeFile, bool orientato = false) {
 
         // Lista di adiancenza
         cout << u << " " << v << " " << peso << endl;
-        G[u].push_back({v, peso});
-        G[v].push_back({u, peso});
+        G[u].push_back(make_pair(v,peso));  
+        G[v].push_back(make_pair(u,peso));  
+
         
     }
 
@@ -92,17 +95,79 @@ bool leggiGrafoPesato(const char* nomeFile, bool orientato = false) {
 
 
 
+
+
+constexpr int MAXN = 1000;
+bool visitato[MAXN];    // non serve, perchè basta la queue??? oppure sì, per controllare???
+int distanza_da_s[MAXN];   
+int padreBFS[MAXN];
+
+/*** VISITA BFS ***/
+void BFS(int s) {
+    /* s = starting node (il suo id) */
+
+
+    // inizializza tutto a non visitato
+    for (auto u = 0; u < N; ++u) {
+        visitato[u] = false;    
+        distanza_da_s[u] = padreBFS[u] = -1;
+        }
+
+
+    queue<int> coda;    
+    
+    // Nodo di partenza
+    visitato[s] = true;
+    distanza_da_s[s] = 0;
+    padreBFS[s] = s;
+    coda.push(s);
+    int raggiunti = 1;
+
+    cout << "Ordine visite: " << s << ' ';
+
+
+    while (!coda.empty()) {
+
+        // guarda il primo elemento
+        int u = coda.front();
+        coda.pop();
+
+        // guardo tutti i vicini de nodo attuale
+        for (const auto& arco : G[u])  {  
+            int v = arco.first;      
+
+            if (!visitato[v]) {
+                visitato[v] = true;   // lo segno visitato quando lo aggiungo alla coda
+                coda.push(v);  
+                distanza_da_s[v] = distanza_da_s[u] + 1;
+                padreBFS[v] = u;
+                raggiunti += 1;
+                cout << v << ' ';
+                // cout << "(" << u << ", " << v << ")" << endl;    // per stampare gli archi percorsi, non solo i nodi visitati
+
+            }
+
+        }
+    } 
+    cout << endl << "Nodi raggiunti: " << raggiunti << "  /  " << N << endl;
+    cout << "Connesso: " << boolalpha << (raggiunti == N) << endl;
+
+    
+    return;
+
+}
+
+
 int main(){
 
     /*
     string nomeFile;
-
     cout << "Enter the file name: ";
     cin >> nomeFile;
-
     leggiGrafo(nomeFile);
     */
 
     leggiGrafoPesato("/home/gea/informatics_lab/laboratorio_reti_studenti/dati/rurale_estratto.csv");
+    BFS(1);   
     return 0;
 }

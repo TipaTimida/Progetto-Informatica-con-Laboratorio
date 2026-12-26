@@ -3,7 +3,7 @@
 
 ---
 
-# Backend 
+### Backend 
 linguaggio: script C++
 cosa fa: 
 
@@ -14,8 +14,19 @@ ogni nodo viene rinominato con un numero intero progressivo
 la corrispondenza tra nome originale e identificatore è salvata in un vettore (id -> nome) e una mappa (nome ->id)
 test: print un file letto, controlla che i nuovi identificatori dei nodi corrispondano 1 a 1 con i vecchi
 
+
+2. visita BFS
+input: l'identificatore del nodo iniziale 
+output: crea due vettori, uno con la distanza di ogni nodo dal nodo iniziale, l'altro col predecessore nella BFS
+inoltre, stampa l'ordine delle visite, il numero di nodi raggiunti, e mi dice se è connesso
+per implementare la BSF ho usato una queue
+un nodo viene marcato come visitato quando viene aggiunto alla coda la prima volta, così non lo aggiungo più volte
+nota: NON dà i cammini minimi
+test: eseguilo sul grafo rurale_estratto, deve dire che è connesso
+
+
 ---
 
-# Frontend
+### Frontend
 linguaggio: python su un Jupyter notebook
 cosa fa: genera le istanze, risolve i sistemi lineari
