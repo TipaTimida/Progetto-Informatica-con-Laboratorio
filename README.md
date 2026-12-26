@@ -1,20 +1,19 @@
-# Progetto Informatica con Laboratorio
-# Analisi, semplificazione e rappresentazione di reti elettriche
+# Progetto Informatica con Laboratorio: <br> Analisi, semplificazione e rappresentazione di reti elettriche
 
-### Layout del progetto
+## Layout del progetto
 
-Progetto-Informatica-con-Laboratorio/
-├── README.md
-├── backend.cpp
-├── backend          # creato con g++
-└── dati/
-    └── rurale_estratto.csv
+Progetto-Informatica-con-Laboratorio/ <br>
+├── README.md  <br>
+├── backend.cpp <br>
+├── backend       &emsp; &emsp;   # creato con g++  <br>
+└── dati/ <br>
+&emsp; &emsp; └── rurale_estratto.csv  <br>
 
 nota: i dati non sono caricati nella repository
 
 ---
 
-### Backend 
+## Backend 
 linguaggio: script C++
 cosa fa: 
 
@@ -38,6 +37,6 @@ test: eseguilo sul grafo rurale_estratto, deve dire che è connesso
 
 ---
 
-### Frontend
+## Frontend
 linguaggio: python su un Jupyter notebook
 cosa fa: genera le istanze, risolve i sistemi lineari
