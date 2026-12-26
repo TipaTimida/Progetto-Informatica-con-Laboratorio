@@ -19,6 +19,12 @@ int N;                                // numero di nodi
 int M;                                // numero di archi
 
 
+void doNothing(int){
+    // se voglio solo leggere il grafo, che è una cosa che faccio di default
+    // accetta un int solo per uniformità con le altre funzioni, è più facile fare la chiamata
+    return;
+}
+
 bool leggiGrafoPesato(const string& nomeFile, bool orientato = false) {
     
     ifstream inputcsv(nomeFile);
@@ -151,13 +157,17 @@ void BFS(int s) {
 
 }
 
+void comunicaFrontend(){
 
+}
 
 int main(){
+
 
     string comando;
     string nomeFile;
     string funzione;
+
     int arg;
 
     getline(cin, comando);
@@ -171,10 +181,24 @@ int main(){
     cout << "Filename: " << nomeFile << endl;
     cout << "Argomento: " << arg << endl;
 
-    // per ora sto testando il passaggio solo del nome del file e dell'argomento, che sono i più facili
-    // dopo, testerò il passaggio anche del nome della funzione (adesso è inuile, qualunque cosa gli passo chiama sempre BFS)
+
+    // Dizionario di function pointers, per associare il nome della funzione passato a cosa chiamare
+    using FuncPtr = void (*)(int);
+    std::unordered_map<std::string, FuncPtr> dict_funzioni = {
+        {"BFS", BFS},
+        {"Leggi", doNothing}
+    };
+
+    // cerca l'entry del dizionario con la funzione richiesta 
+    // se non c'è, dai errore
+    auto entry = dict_funzioni.find(funzione);
+    if (entry == dict_funzioni.end()) {
+        cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
+        return 1;
+    }
+
     leggiGrafoPesato(nomeFile);
-    BFS(arg);   
+    entry->second(arg);  // call the selected function
 
     return 0;
 }
