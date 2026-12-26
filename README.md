@@ -1,5 +1,16 @@
 # Progetto Informatica con Laboratorio
-## Analisi, semplificazione e rappresentazione di reti elettriche
+# Analisi, semplificazione e rappresentazione di reti elettriche
+
+### Layout del progetto
+
+Progetto-Informatica-con-Laboratorio/
+├── README.md
+├── backend.cpp
+├── backend          # creato con g++
+└── dati/
+    └── rurale_estratto.csv
+
+nota: i dati non sono caricati nella repository
 
 ---
 

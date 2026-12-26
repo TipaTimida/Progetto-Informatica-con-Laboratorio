@@ -167,7 +167,7 @@ int main(){
     leggiGrafo(nomeFile);
     */
 
-    leggiGrafoPesato("/home/gea/informatics_lab/laboratorio_reti_studenti/dati/rurale_estratto.csv");
+    leggiGrafoPesato("./dati/rurale_estratto.csv");
     BFS(1);   
     return 0;
 }
