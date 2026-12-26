@@ -40,11 +40,17 @@ test: eseguilo sul grafo rurale_estratto, deve dire che è connesso
 linguaggio: python su un Jupyter notebook <br> 
 cosa fa: genera le istanze, risolve i sistemi lineari
 
+1. Risoluzione sistema lineare
+input: il file csv che contiene il circuito da risolvere, e i nodi di input e output<br>
+cosa stampa: la resistenza equivalente tra i due nodi<br>
+funzionamento: tramite la creazione del grafo, ottengo i dati per costruire la matrice L (spiegato nel notebook)<br> poi la riduco fissando a 0 il potenziale di un nodo<br>
+infine risolvo con `np.linalg.solve`
+
 ---
 
 ## Comunicazione front e backend
 
-- frontend: instaura la comunicazione, crea e passare il comando, e legge la risposta <br>
+- frontend: creata una funzione call() che si occupa di instaurare la comunicazione, creare e passare il comando, e leggere la risposta <br>
 la comunicazione con il backend c++ è gestita con subprocess, e la lettura tramite stdout e stderr <br> 
 il comando che manda al backend (ispirato dai comandi in bash) è una stringa in questa forma: "funzione path_file argomento"   
 
