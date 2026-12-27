@@ -78,12 +78,12 @@ void creaGrafoPesato(const string& nomeFile) {
 
 
         // Lista di adiancenza
-        cout << u << " " << v << " " << peso << endl;
+        // cout << u << " " << v << " " << peso << endl;
         G[u].push_back(make_pair(v,peso));  
         G[v].push_back(make_pair(u,peso));  
 
     }
-    cout << "dimensione: " << N << endl;
+    // cout << "dimensione: " << N << endl;
 
     return;
 }
@@ -91,7 +91,7 @@ void creaGrafoPesato(const string& nomeFile) {
 
 void leggiGrafoPesato() {
     int v;
-    int peso;
+    double peso;
 
     cout << "dimensione: " << N << endl;
     
@@ -99,11 +99,15 @@ void leggiGrafoPesato() {
         for (auto it = G[u].begin(); it != G[u].end(); ++it) {
             v = it->first;  
             peso = it->second;
-            cout << u << " " << v << " " << peso << endl;
+            if (u<v)  // così non stampo gli archi due volte
+                cout << u << " " << v << " " << peso << endl;
         }
     }
     return;
 }
+
+
+
 
 
 constexpr int MAXN = 1000;
@@ -114,7 +118,6 @@ int padreBFS[MAXN];
 /*** VISITA BFS ***/
 void BFS(int s) {
     /* s = starting node (il suo id) */
-
 
     // inizializza tutto a non visitato
     for (auto u = 0; u < N; ++u) {
@@ -166,6 +169,38 @@ void BFS(int s) {
 
 }
 
+
+
+// MODIFICA IL GRAFO
+
+
+void aggiungiArco(int u, int v, int peso) {
+        G[u].push_back(make_pair(v,peso));  
+            if (!orientato)
+            G[v].push_back(make_pair(u,peso));  
+}
+
+
+void rimuoviArco(int u, int v) {
+    // cercalo nella lista di adiacenza di u, e se lo trovi eliminalo (non mi interessa il peso)
+    for (auto it = G[u].begin(); it != G[u].end(); ++it) {
+        if (it->first == v) {
+            G[u].erase(it);
+            break;
+        }
+    }
+
+    if (!orientato) {
+        for (auto it = G[v].begin(); it != G[v].end(); ++it) {
+            if (it->first == u) {
+                G[v].erase(it);
+                break;
+            }
+        }
+    }
+}
+
+
 void functionCaller(const string& funzione, const string& args){
     if (funzione=="CREATE")
         creaGrafoPesato(args);  // args è il filename
@@ -173,6 +208,18 @@ void functionCaller(const string& funzione, const string& args){
         leggiGrafoPesato();
     else if (funzione=="BFS")
         BFS(stoi(args));  // string to integer, it's the starting node
+    else if (funzione=="ADD"){
+        stringstream input(args);
+        int u, v, peso;
+        input >> u >> v >> peso;
+        aggiungiArco(u, v, peso);
+    }
+    else if (funzione=="REMOVE"){
+        stringstream input(args);
+        int u, v;
+        input >> u >> v;
+        rimuoviArco(u, v);
+    }
     else
         cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
     
@@ -180,9 +227,7 @@ void functionCaller(const string& funzione, const string& args){
 
 }       
 
-
 int main(){
-
 
     string comando;
     string funzione;
@@ -196,6 +241,7 @@ int main(){
         functionCaller(funzione, args);
 
         cout << "__END__\n" << std::flush;   // per far capire al notebook wuando smettere di leggere
+
     }
 
     return 0;
