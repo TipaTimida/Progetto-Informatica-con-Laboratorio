@@ -63,6 +63,10 @@ fai una scansione di tutti i nodi, trova le foglie e mettile in una coda<br>
 prendi la prima foglia dalla coda, cancella il suo arco e controlla se il suo vicino adesso è una foglia: se sì aggiungilo alla coda<br>
 poi continua con il prossimo elemento della coda, finchè non è vuota
 
+10. genera rete pseudocasuale<br>
+usando un generatore pseudocasuale, genera due numeri tra 0 e N-1 (i nodi) e un numero tra 0 e 1 (il peso) seguendo una distribuzione uniforme<br>
+controlla se un arco tra questi due nodi esiste già, sennò lo aggiunge<br>
+prende in input il numero di archi che oglio aggiugnere
 ---
 
 ## Frontend

@@ -5,6 +5,7 @@
 #include <vector>
 #include <unordered_map>
 #include <queue>     // queue per la BFS
+#include <random>
 
 using namespace std;
 
@@ -185,7 +186,7 @@ void BFS(int s) {
 // ============================== MODIFICA ARCHI =======================
 
 
-void aggiungiArco(int u, int v, int peso) {
+void aggiungiArco(int u, int v, double peso) {
         G[u].push_back(make_pair(v,peso));  
             if (!orientato)
             G[v].push_back(make_pair(u,peso));  
@@ -211,6 +212,45 @@ void rimuoviArco(int u, int v) {
     }
 }
 
+
+
+void generaRetePseudocasuale(int n){
+// n: numero di archi casuali da aggiungere
+
+    int u;
+    int v;
+    double peso;
+
+    random_device rd;                // per inizializzare il generatore
+    mt19937 gen(rd()); 
+    uniform_int_distribution<int> distNodi(0, N-1);             // nodi compresi tra 0 e N
+    uniform_real_distribution<double> distPeso(0.0, 1.0);    // pesi compresi tra 0 e 1
+
+    int i = 0;  // lo aumento ogni volta che riesco ad aggiungere un arco
+
+    while (i < n) {   
+        u = distNodi(gen);
+        v = distNodi(gen);
+        peso = distPeso(gen);
+
+        bool esiste = false;
+
+        for (auto it = G[u].begin(); it != G[u].end(); ++it) {
+            if (it->first == v) {
+                esiste = true;
+                break;
+            }
+        }
+
+        if (!esiste) {
+            aggiungiArco(u, v, peso);
+            i++;
+        }
+
+    }
+
+    return;
+}
 
 
 // =========== SEMPLIFICAZIONE COMBINATORIA ==============
@@ -287,12 +327,14 @@ void functionCaller(const string& funzione, const string& args){
         input >> u >> v;
         cancellaFoglieScansioniRipetute(u, v);
     }
-        else if (funzione=="DEL-FOGLIE-CODA"){
+    else if (funzione=="DEL-FOGLIE-CODA"){
         stringstream input(args);
         int u, v;
         input >> u >> v;
         cancellaFoglieCoda(u, v);
     }
+    else if (funzione=="GENERA-RETE-RANDOM")
+        generaRetePseudocasuale(stoi(args));
 
     else
         cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
