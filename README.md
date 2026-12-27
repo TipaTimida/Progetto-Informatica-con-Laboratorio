@@ -6,6 +6,7 @@ Progetto-Informatica-con-Laboratorio/ <br>
 ├── README.md  <br>
 ├── backend.cpp <br>
 ├── backend       &emsp; &emsp;   # creato con g++  <br>
+├── frontend.ipynb <br>
 └── dati/ <br>
 &emsp; &emsp; └── rurale_estratto.csv  <br>
 
