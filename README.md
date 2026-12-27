@@ -21,7 +21,7 @@ linguaggio: script C++ <br>
 1. main
 è continuamente in ascolto dell'input stream per istruzioni da parte del frontend
 
-2. functioCaller
+2. functionCaller
 a seconda della funzione che voglio eseguire, isola e passa i parametri
 
 3. CREATE = creaGrafoPesato  
@@ -35,12 +35,12 @@ nota: prima si chiamava LeggiGrafo, gli ho cambiato nome per non confonderlo con
 4. READ = leggiGrafo
 scrive nell'output stream la dimensione del grafo e stampa ogni arco, leggendo la lista di adiancenza, in modo (nodo1, nodo2, resistenza) 
 
-5. ADD = aggiungiArco
+5. ADD-ARCO = aggiungiArco
 aggiunge un arco alla lista di adiacenza
 per ora funziona solo con nodi già esistenti
 non mi serve ancora, ma già che c'era l'ho aggiunto
 
-6. REMOVE = rimuoviArco
+6. DEL-ARCO = rimuoviArco
 rimuove un arco alla lista di adiacenza
 
 7. BFS = visita BFS <br> 
@@ -52,14 +52,6 @@ un nodo viene marcato come visitato quando viene aggiunto alla queue la prima vo
 nota: NON dà i cammini minimi <br> 
 test: eseguilo sul grafo rurale_estratto, deve dire che è connesso
 
-8. REMOVE-UNCONNECTED = lasci solo la parte di grafico connessa ad un nodo specificato<br>
-input: i due nodi di input e output<br>
-cosa stampa: i nuovi indici dei nodi di input e output dopo aver eliminato i nodi non connessi<br>
-funzionamento: tramite la BFS, trova tutti i nodi connessi a quello di input<br> 
-se trova che il grafo è sconnesso, lo ricostruisce da capo, usando solo i nodi connessi<br>
-cioè ricrea le liste di adiancenza, le corrispondenze indice-nome, la dimensione del grafo<br>
-ho scelto di ricrearlo da capo invece di modificare quello esistente per evitare tanti shift, specialmente nel dizionario che collega nomi e indici
-
 
 ---
 
@@ -70,12 +62,15 @@ cosa fa: genera le istanze, risolve i sistemi lineari
 1. Risoluzione sistema lineare input: il file csv che contiene il circuito da risolvere, e i nodi di input e output <br>
 cosa stampa: il voltaggio ad ogni nodo, la resistenza equivalente tra i due nodi <br>
 funzionamento: tramite la creazione del grafo, ottengo i dati per costruire la matrice L (spiegato nel notebook) <br>
-poi la riduco fissando a 0 il potenziale del nodo di output <br>
+cancello le righe e colonne con tutti 0, sennò la matrice è singolare e non posso risolvere<br>
+poi la riduco fissando a 0 il potenziale del nodo di output <br> 
 infine risolvo con `np.linalg.solve`
+
 
 2. Semplificazione elettrica<br> 
 dopo aver risolto il sistema, controlla per ogni arco se il voltaggio due due nodi è uguale<br>
-se sì, quell'arco non ha corente, posso rimuoverlo<br>
+se sì, quell'arco non ha corente, posso rimuoverlo -> cioè modifico le liste di adiacenza nel backend<br>
+poi risolvo il nuovo grafo<br>
 poi elimino i nodi sconnessi con quello di partenza e risolvo il nuovo grafo<br> test: l'ho provato sul grafo dato come esempio nel testo dell'esame, e funziona
 
 ---
