@@ -216,31 +216,47 @@ void rimuoviArco(int u, int v) {
 // =========== SEMPLIFICAZIONE COMBINATORIA ==============
 
 
-void cancellaNodo(int u) {
-
-    for (const auto& arco : G[u])  {     // cancella i suoi archi
-        int v = arco.first;      
-        rimuoviArco(u,v);
-    }
-
-    return;
-}
-
-
-
 void cancellaFoglieScansioniRipetute(int& nodoIn, int& nodoOut){
 
     bool ripeti=true;
     while (ripeti){
         ripeti=false;
         for (auto u = 0; u < N; ++u) {
+
             if (G[u].size() == 1 && u != nodoIn && u!=nodoOut) {
                 ripeti=true;
-                cancellaNodo(u);
+                int v = G[u][0].first;     // unico vicino di u
+                rimuoviArco(u, v);
             }
         }   
     }
     return;
+}    
+
+
+void cancellaFoglieCoda(int& nodoIn, int& nodoOut){
+
+    queue<int> coda;    
+
+    // aggiungo alla coda le foglie non terminali
+    for (auto u = 0; u < N; ++u) {
+        if (G[u].size() == 1 && u != nodoIn && u!=nodoOut)
+            coda.push(u);
+        }
+
+    while (!coda.empty()) {
+        int u = coda.front();
+        coda.pop();
+
+        int v = G[u][0].first;     // unico vicino di u
+        rimuoviArco(u, v);
+        
+        // se v è diventato una foglia, lo aggiungo alla coda
+        if (G[v].size() == 1 && v != nodoIn && v != nodoOut)
+        coda.push(v);
+        }
+    return;
+
 }    
 
 
@@ -265,12 +281,19 @@ void functionCaller(const string& funzione, const string& args){
         input >> u >> v;
         rimuoviArco(u, v);
     }
-    else if (funzione=="DEL-FOGLIE"){
+    else if (funzione=="DEL-FOGLIE-SCANSIONI"){
         stringstream input(args);
         int u, v;
         input >> u >> v;
         cancellaFoglieScansioniRipetute(u, v);
     }
+        else if (funzione=="DEL-FOGLIE-CODA"){
+        stringstream input(args);
+        int u, v;
+        input >> u >> v;
+        cancellaFoglieCoda(u, v);
+    }
+
     else
         cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
     
