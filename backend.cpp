@@ -114,6 +114,7 @@ constexpr int MAXN = 1000;
 bool visitato[MAXN];    // non serve, perchè basta la queue??? oppure sì, per controllare???
 int distanza_da_s[MAXN];   
 int padreBFS[MAXN];
+bool connesso;
 
 /*** VISITA BFS ***/
 void BFS(int s) {
@@ -161,8 +162,10 @@ void BFS(int s) {
 
         }
     } 
+    connesso = (raggiunti == N);
+
     cout << endl << "Nodi raggiunti: " << raggiunti << "  su  " << N << endl;
-    cout << "Connesso: " << boolalpha << (raggiunti == N) << endl;
+    cout << "Connesso: " << boolalpha << connesso << endl;
 
     
     return;
@@ -201,6 +204,83 @@ void rimuoviArco(int u, int v) {
 }
 
 
+
+
+
+
+
+
+
+
+
+void deleteUnconnected(int& nodoIn, int& nodoOut) {
+
+    BFS(nodoIn);
+    
+    if (connesso==true)
+        return;
+
+    if (distanza_da_s[nodoIn] == -1) {
+        cerr << "Errore: i due nodi non sono connessi\n";
+        return;
+    }
+
+    vector<int> newIndex(N, -1);   // newIndex[vecchio indice]= nuovo indice,    nuovo indice = -1 se è stato rimosso
+    vector<string> newNome;      // come nome, ma solo con i nodi tenuti
+    int newN=0;
+
+    // Assegna nuovi indici ai nodi da tenere
+    for (int old = 0; old < N; ++old) {
+        if (distanza_da_s[old] != -1) {
+            newIndex[old] = newN++;   // dagli N, poi aumentala
+            newNome.push_back(nome[old]);      // rimetti il nome
+        }
+
+    }
+
+    // Ricrea da capo un grafo con i nuovi indici.
+    GrafoPesato newG(newN);
+
+    // per ogni nodo non cancellato, aggiungi l'arco con tutti gli altri nodi non cancellati    
+    for (int oldU = 0; oldU < N; ++oldU) {       
+        if (newIndex[oldU] != -1){             
+
+            for (const auto& arco : G[oldU])  {      
+                int oldV = arco.first;      
+                double peso = arco.second;
+
+                if (newIndex[oldV] != -1)        
+                    newG[newIndex[oldU]].push_back({newIndex[oldV], peso});
+            }
+        }
+    }
+
+
+    // Rebuild the name -> index map.
+    unordered_map<string, int> newId;
+    for (int i = 0; i < static_cast<int>(newNome.size()); ++i) {
+        newId[newNome[i]] = i;
+    }
+
+    // Ridammi i uovi indici per i nodi di input e output
+    nodoIn = newIndex[nodoIn];
+    nodoOut = newIndex[nodoOut];
+
+    // scambia i nomi, senza dover copiare tutto
+    G = move(newG);    
+    nome = move(newNome);
+    id = move(newId);
+    N = newN;
+
+    // Ricalcola BFS per il nuovo grafo
+    BFS(nodoIn);
+    cout << nodoIn << " " << nodoOut << endl;   // ritorna i nuovi nodi
+    return;
+}
+
+
+
+
 void functionCaller(const string& funzione, const string& args){
     if (funzione=="CREATE")
         creaGrafoPesato(args);  // args è il filename
@@ -219,6 +299,12 @@ void functionCaller(const string& funzione, const string& args){
         int u, v;
         input >> u >> v;
         rimuoviArco(u, v);
+    }
+    else if (funzione=="DELETE-UNCONNECTED"){
+        stringstream input(args);
+        int u, v;
+        input >> u >> v;
+        deleteUnconnected(u, v);
     }
     else
         cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
