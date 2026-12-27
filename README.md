@@ -18,13 +18,13 @@ nota: i dati non sono caricati nella repository
 ## Backend 
 linguaggio: script C++ <br>
 
-1. main
+1. main<br>
 è continuamente in ascolto dell'input stream per istruzioni da parte del frontend
 
-2. functionCaller
+2. functionCaller<br>
 a seconda della funzione che voglio eseguire, isola e passa i parametri
 
-3. CREATE = creaGrafoPesato  
+3. CREATE = creaGrafoPesato<br>
 input: indirizzo di un file CSV, con ogni riga della forma "nodo;nodo;peso", e la prima riga è un header <br>
 cosa crea: crea un grafo con le liste di adiacenza, cioè un oggetto `vector<vector<pair<int, double>>>` <br> ogni dupla contiene un ramo di circuito `(prossimo nodo, resistenza)`
 cosa stampa: l'input file, ma con gli identificatori al posto dei nomi dei nodi, e la dimensione <br>
@@ -32,15 +32,15 @@ funzionamento: ogni nodo viene rinominato con un numero intero progressivo <br> 
 test: stampa un file, controlla che i nuovi identificatori dei nodi corrispondano 1 a 1 con i vecchi
 nota: prima si chiamava LeggiGrafo, gli ho cambiato nome per non confonderlo con LeggiLista
 
-4. READ = leggiGrafo
+4. READ = leggiGrafo<br>
 scrive nell'output stream la dimensione del grafo e stampa ogni arco, leggendo la lista di adiancenza, in modo (nodo1, nodo2, resistenza) 
 
-5. ADD-ARCO = aggiungiArco
+5. ADD-ARCO = aggiungiArco<br>
 aggiunge un arco alla lista di adiacenza
 per ora funziona solo con nodi già esistenti
 non mi serve ancora, ma già che c'era l'ho aggiunto
 
-6. DEL-ARCO = rimuoviArco
+6. DEL-ARCO = rimuoviArco<br>
 rimuove un arco alla lista di adiacenza
 
 7. BFS = visita BFS <br> 
@@ -52,6 +52,10 @@ un nodo viene marcato come visitato quando viene aggiunto alla queue la prima vo
 nota: NON dà i cammini minimi <br> 
 test: eseguilo sul grafo rurale_estratto, deve dire che è connesso
 
+8. DEL-FOGLIE: cerca (e poi cancella) le foglie tramite scansioni ripetute<br>
+fai una scansione di tutti i nodi<br> 
+se ne trovo uno con lista di adiacenza con un solo elemento, e che non sia un nodo terminale, è una foglia<br>
+quindi la cancello e ricomincio la scansione, finchè non la completo senza trovare nessuna nuova foglia
 
 ---
 
@@ -73,6 +77,8 @@ se sì, quell'arco non ha corente, posso rimuoverlo -> cioè modifico le liste d
 poi risolvo il nuovo grafo<br>
 poi elimino i nodi sconnessi con quello di partenza e risolvo il nuovo grafo<br> test: l'ho provato sul grafo dato come esempio nel testo dell'esame, e funziona
 
+3. Semplificazione combinatoria<br>
+per ora implementa solo il metodo della ricerca di foglie tramite scansione ripetuta
 ---
 
 ## Comunicazione front e backend

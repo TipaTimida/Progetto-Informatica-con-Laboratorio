@@ -213,6 +213,35 @@ void rimuoviArco(int u, int v) {
 
 
 
+// =========== SEMPLIFICAZIONE COMBINATORIA ==============
+
+
+void cancellaNodo(int u) {
+
+    for (const auto& arco : G[u])  {     // cancella i suoi archi
+        int v = arco.first;      
+        rimuoviArco(u,v);
+    }
+
+    return;
+}
+
+
+
+void cancellaFoglieScansioniRipetute(int& nodoIn, int& nodoOut){
+
+    bool ripeti=true;
+    while (ripeti){
+        ripeti=false;
+        for (auto u = 0; u < N; ++u) {
+            if (G[u].size() == 1 && u != nodoIn && u!=nodoOut) {
+                ripeti=true;
+                cancellaNodo(u);
+            }
+        }   
+    }
+    return;
+}    
 
 
 // =============== HANDLER ============================
@@ -235,6 +264,12 @@ void functionCaller(const string& funzione, const string& args){
         int u, v;
         input >> u >> v;
         rimuoviArco(u, v);
+    }
+    else if (funzione=="DEL-FOGLIE"){
+        stringstream input(args);
+        int u, v;
+        input >> u >> v;
+        cancellaFoglieScansioniRipetute(u, v);
     }
     else
         cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
