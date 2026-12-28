@@ -185,11 +185,18 @@ void BFS(int s) {
 
 // ============================== MODIFICA ARCHI =======================
 
+void aggiungiNodo(const string& nodo) {
+    id[nodo]=N++;
+    nome.push_back(nodo);
+    G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
+}
+
 
 void aggiungiArco(int u, int v, double peso) {
         G[u].push_back(make_pair(v,peso));  
             if (!orientato)
             G[v].push_back(make_pair(u,peso));  
+        cout << "Aggiunto arco" << endl;
 }
 
 
@@ -311,7 +318,8 @@ void functionCaller(const string& funzione, const string& args){
         BFS(stoi(args));  // string to integer, it's the starting node
     else if (funzione=="ADD-ARCO"){
         stringstream input(args);
-        int u, v, peso;
+        int u, v;
+        double peso;
         input >> u >> v >> peso;
         aggiungiArco(u, v, peso);
     }
@@ -335,6 +343,8 @@ void functionCaller(const string& funzione, const string& args){
     }
     else if (funzione=="GENERA-RETE-RANDOM")
         generaRetePseudocasuale(stoi(args));
+    else if (funzione=="ADD-NODO")
+        aggiungiNodo(args);
 
     else
         cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
