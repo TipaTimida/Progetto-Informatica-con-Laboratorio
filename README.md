@@ -99,6 +99,11 @@ calcolo il grado (numero di archi entranti) per ogni nodo<br>
 creo una coda e ci aggiungo i nodi che non hanno archi entranti, a hanno archi uscenti (cioè le foglie, ma traslasciando i nodi isolati che ho isolato durante le semplificazioni)<br>
 prendo il primo nodo dalla coda, lo aggiungo all'ordinamento, e abbasso di uno il grado dei due vicini (ripeto finchè la coda non è vuota)<br>
 
+13. livelli<br>
+dispone i nodi nei livelli<br>
+simile all'ordine topologico, ma si segna quanti elementi ci sono all'inizio nella coda, e quelli vanno tutti nel livello 0<br>
+dopo aver esaminati tutti questi nodi e acmbiano i gradi dei loro vicini, si segna quanti nodi ci sono adesso nella coda, e questi vanno tutti nel livello 1, eccetera
+
 "errori" sono le occasioni in cui manda un messaggio di errore <br> 
 cioè un messagio su stdout che inizia con "ERROR" 
 
@@ -184,7 +189,6 @@ se no, divide gli archi tra quelli in comune, solo nel primo, o solo nel secondo
 - orienta<br>
 nel backend, cambia la variabile ordinato a true (così posso ancellare gli archi in una sola direzione)<br>
 calcola la corrente su ogni arco e cancella l'arco nella direzione sbagliata
-
 
 ---
 

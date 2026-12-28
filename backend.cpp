@@ -360,10 +360,15 @@ void ordineTopologico(){
 
     // aggiungo le foglie alla coda 
     // devo anche controllare che queste foglie abbiamo un ramo che parte da loro, sennò solo nodi isolati che non sto usando, non voglio che facciamo parte dell'ordine
+    int nodiUsati = 0;
     for (auto u = 0; u < N; ++u) {
-        if (grado[u]==0 and G[u].size()!=0)
-            coda.push(u);
+        if (grado[u]>0 || G[u].size()!=0){
+            ++nodiUsati;
+            if (grado[u] == 0)
+                coda.push(u);
+        }
     }
+
 
     while (!coda.empty()) {
 
@@ -382,12 +387,10 @@ void ordineTopologico(){
         }
 
     }
-    /*  NO, NON È N CHE DEVO CONTARE, MA SOLO I NDI DAVVERO IN USO
-    if (ordine.size() != N) {
+    if (ordine.size() != nodiUsati) {
         cout << "Il grafo contiene un ciclo, non si può ordinare\n";
         return;
     }
-    */
 
     cout << "Ordine topologico: ";
     for (int u : ordine)
@@ -396,6 +399,73 @@ void ordineTopologico(){
 
     return; 
 }
+
+void disposizioneLivelli(){
+    // Simile all'ordinamento normale, ma prima di ricominciare a leggere la coda, aumenta il livello 
+       
+    queue<int> coda;
+    vector<int> grado(N, 0);  
+    vector<vector<int>> livelli;     // ogni vettore contiene tutti i nodi di quel livello                
+    
+    // calcolo il grado (numero di archi entranti) di ogni nodo
+    for (auto u = 0; u < N; ++u) {
+        for (const auto& arco : G[u])  {  
+            int v = arco.first;      
+            grado[v]++;
+        }
+    }
+
+    // aggiungo le foglie alla coda 
+    // devo anche controllare che queste foglie abbiamo un ramo che parte da loro, sennò solo nodi isolati che non sto usando, non voglio che facciamo parte dell'ordine
+    int nodiUsati = 0;
+    for (auto u = 0; u < N; ++u) {
+        if (grado[u]>0 || G[u].size()!=0){
+            ++nodiUsati;
+            if (grado[u] == 0)
+                coda.push(u);
+        }
+    }
+
+    int visti=0;
+
+    while (!coda.empty()) {
+        int nodiNelLivello = coda.size();
+        livelli.emplace_back();   // aggiungi un nuovo livello
+
+        for (int i = 0; i < nodiNelLivello; ++i) {
+            int u = coda.front();
+            coda.pop();
+            livelli.back().push_back(u);   // metto il nodo nell'ultimo livello presente
+            visti++;
+
+            // diminuisco il grado dei nodi che ricevono un arco da u
+            for (const auto& arco : G[u])  {  
+                int v = arco.first;      
+                grado[v]--;
+
+                // Controllo se è diventato di grado 0
+                if (grado[v]==0)
+                    coda.push(v);
+            }
+        }
+
+    }
+
+    if (visti != nodiUsati) {
+        cout << "Il grafo contiene un ciclo, non si può ordinare\n";
+        return;
+    }
+
+    for (int livello = 0; livello < livelli.size(); ++livello) {
+        cout << "Livello " << livello << ": ";
+        for (int u : livelli[livello])
+            cout << u << ' ';
+        cout << '\n';
+    }
+    return; 
+}
+
+
 
 // =============== HANDLER ============================
 
@@ -439,6 +509,8 @@ void functionCaller(const string& funzione, const string& args){
         diventaOrientato();
     else if (funzione=="ORDINE-TOPOLOGICO")
         ordineTopologico();
+    else if(funzione=="LIVELLI")
+        disposizioneLivelli();
     else
         cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
     
