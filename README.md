@@ -91,8 +91,13 @@ funzionamento: usando un generatore pseudocasuale, genera due numeri tra 0 e N-1
 controlla se un arco tra questi due nodi esiste già, sennò lo aggiunge<br>
 
 12. diventaOrientato<br>
-cambia la variabile orientato da false a true<br>
+cambia la variabile orientato da false a true (di default, è false)<br>
 così, da ora in poi posso cancellare solo una direzione degli archi<br>
+
+13. ordineTopologico<br>
+calcolo il grado (numero di archi entranti) per ogni nodo<br>
+creo una coda e ci aggiungo i nodi che non hanno archi entranti, a hanno archi uscenti (cioè le foglie, ma traslasciando i nodi isolati che ho isolato durante le semplificazioni)<br>
+prendo il primo nodo dalla coda, lo aggiungo all'ordinamento, e abbasso di uno il grado dei due vicini (ripeto finchè la coda non è vuota)<br>
 
 "errori" sono le occasioni in cui manda un messaggio di errore <br> 
 cioè un messagio su stdout che inizia con "ERROR" 
@@ -172,6 +177,13 @@ legge i due grafi e per ognuno salva gli archi in un set (ignorando il peso)<br>
 poi, controlla le intersezioni tra set per vedere se i grafi coincidono: <br>
 se sì, dice solo che coincidono<br>
 se no, divide gli archi tra quelli in comune, solo nel primo, o solo nel secondo
+
+
+6. Ordinamento<br>
+
+- orienta<br>
+nel backend, cambia la variabile ordinato a true (così posso ancellare gli archi in una sola direzione)<br>
+calcola la corrente su ogni arco e cancella l'arco nella direzione sbagliata
 
 
 ---

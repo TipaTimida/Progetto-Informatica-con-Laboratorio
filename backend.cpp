@@ -125,13 +125,21 @@ void leggiGrafoPesato() {
         for (auto it = G[u].begin(); it != G[u].end(); ++it) {
             v = it->first;  
             peso = it->second;
-            if (u<v)  // così non stampo gli archi due volte
+
+            // se è orientato, stampali una volta sola
+            if (!orientato){
+                if (u<v)  
+                    cout << u << " " << v << " " << peso << endl;
+            }
+
+            else
                 cout << u << " " << v << " " << peso << endl;
+
         }
     }
     return;
-}
 
+}
 
 
 
@@ -334,6 +342,60 @@ void cancellaFoglieCoda(int& nodoIn, int& nodoOut){
 
 }    
 
+// =============== ORDINE TOPOLOGICO ============================
+
+void ordineTopologico(){
+    
+    queue<int> coda; 
+    vector<int> grado(N, 0);  
+    vector<int> ordine;                  
+    
+    // calcolo il grado (numero di archi entranti) di ogni nodo
+    for (auto u = 0; u < N; ++u) {
+        for (const auto& arco : G[u])  {  
+            int v = arco.first;      
+            grado[v]++;
+        }
+    }
+
+    // aggiungo le foglie alla coda 
+    // devo anche controllare che queste foglie abbiamo un ramo che parte da loro, sennò solo nodi isolati che non sto usando, non voglio che facciamo parte dell'ordine
+    for (auto u = 0; u < N; ++u) {
+        if (grado[u]==0 and G[u].size()!=0)
+            coda.push(u);
+    }
+
+    while (!coda.empty()) {
+
+        int u = coda.front();
+        coda.pop();
+        ordine.push_back(u);  // aggiungilo all'ordine
+
+        // diminuisco il grado dei nodi che ricevono un arco da u
+        for (const auto& arco : G[u])  {  
+            int v = arco.first;      
+            grado[v]--;
+
+            // Controllo se è diventato di grado 0
+            if (grado[v]==0)
+                coda.push(v);
+        }
+
+    }
+    /*  NO, NON È N CHE DEVO CONTARE, MA SOLO I NDI DAVVERO IN USO
+    if (ordine.size() != N) {
+        cout << "Il grafo contiene un ciclo, non si può ordinare\n";
+        return;
+    }
+    */
+
+    cout << "Ordine topologico: ";
+    for (int u : ordine)
+        cout << u << ' ';
+    cout << endl;
+
+    return; 
+}
 
 // =============== HANDLER ============================
 
@@ -375,6 +437,8 @@ void functionCaller(const string& funzione, const string& args){
         aggiungiNodo(args);
     else if (funzione=="ORIENTA")
         diventaOrientato();
+    else if (funzione=="ORDINE-TOPOLOGICO")
+        ordineTopologico();
     else
         cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
     
