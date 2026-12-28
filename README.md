@@ -123,8 +123,8 @@ read(), addArco()... sono applicazioni di esegui(), per specifici comandi usati 
 
 2. Risoluzione sistemi lineari
 
-- risolvi_sistema<br>
-1- crea la matrice dei coefficienti L e il vettore dei termini noti b<br>  
+- risolvi<br>
+1- crea la matrice dei coefficienti L e il vettore dei termini noti b<br>
 2- Fissa a zero il potenziale di nodo_out (in modo da fissare una soluzione unica)<br>
 3- cancella eventuali righe e colonne nulle (causate da semplificazioni effettuate in precedenza), sennò la matrice L è singolare<br>
 4- risolve con `np.linalg.solve`<br>
@@ -155,15 +155,20 @@ misuro anche il tempo necessatrio, con la librera time()<br>
 
 1- sistema completo<br>
 2- classificazione archi<br>
-3- infine, risolvo (per controllare che le soluzioni combaciano)
 
 - Strategia B - ibrida
 
 1- semplificazione combinatoria<br>
 2- sistema ridotto<br>
 3- classificazione archi<br>
-4- infine, risolvo (per controllare che le soluzioni combaciano)
 
+5. Confronto grafi
+
+questo non è un metodo della classe grafi, ma prende in input due oggetti di tipo Grafo<br>
+legge i due grafi e per ognuno salva gli archi in un set (ignorando il peso)<br>
+poi, controlla le intersezioni tra set per vedere se i grafi coincidono: <br>
+se sì, dice solo che coincidono<br>
+se no, divide gli archi tra quelli in comune, solo nel primo, o solo nel secondo
 
 
 ---
