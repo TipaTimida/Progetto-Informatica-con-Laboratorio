@@ -17,6 +17,7 @@ vector<string> nome;                  // stringa nome del nodo -> identificatore
 unordered_map<string, int> id;        // identificatore int -> stringa nome del nodo
 
 int N;        // numero di nodi (anche isolati)
+int dim;    // numero di nodi in uso
 int M;        // numero di archi
             
 bool orientato = false;    // di default, non è orientato (se servirà, creerò una funzione per modificarlo)         
@@ -33,7 +34,7 @@ int aggiungiNodo(const string& nomeNodo) {
         id[nomeNodo]=N++;
         nome.push_back(nomeNodo);
         G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
-
+        dim++;
         // ritorna il suo indice
         return N-1;
     }
@@ -89,10 +90,18 @@ void rimuoviArco(int u, int v) {
             if (it->first == u) {
                 G[v].erase(it);
                 M--;
+                esiste=true;
                 break;
             }
         }
     }
+
+    // Controlla se un nodo è diventato isolato, se sì diminuisci la dimensione
+    if (G[u].size()==0)
+        dim--;
+    if (G[v].size()==0)
+        dim--;
+    
 
     if (esiste==false)
         cout << "ERRORE: non esiste un arco tra" << u << " e " << v << endl;
@@ -110,6 +119,10 @@ void diventaOrientato(){
     return;
 }
 
+void dimensione(){
+    cout << dim << endl;
+    return;
+}
 
 // =============================== LEGGI GRAFO ===========================
 
@@ -151,7 +164,7 @@ void leggiGrafoPesato() {
 void creaGrafoPesato(const string& nomeFile) {
     
     ifstream inputcsv(nomeFile);
-    N=M=0;
+    N=M=dim=0;
 
     // Check: riesco ad aprirlo?
     if (!inputcsv) {
@@ -400,6 +413,8 @@ void ordineTopologico(){
     return; 
 }
 
+
+
 void disposizioneLivelli(){
     // Simile all'ordinamento normale, ma prima di ricominciare a leggere la coda, aumenta il livello 
        
@@ -511,6 +526,8 @@ void functionCaller(const string& funzione, const string& args){
         ordineTopologico();
     else if(funzione=="LIVELLI")
         disposizioneLivelli();
+    else if (funzione=="DIMENSIONE")
+        dimensione();
     else
         cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
     

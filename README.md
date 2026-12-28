@@ -190,6 +190,10 @@ se no, divide gli archi tra quelli in comune, solo nel primo, o solo nel secondo
 nel backend, cambia la variabile ordinato a true (così posso ancellare gli archi in una sola direzione)<br>
 calcola la corrente su ogni arco e cancella l'arco nella direzione sbagliata
 
+- ordine potenziali<br>
+cla coordinata di ogni nodo è x[nodo]-x[nodo_out]<br
+cioè, sta settanfo a 0 il potenziale di nodo_out
+
 ---
 
 ## Comunicazione front e backend
