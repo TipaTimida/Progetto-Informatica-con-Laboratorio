@@ -91,7 +91,8 @@ funzionamento: usando un generatore pseudocasuale, genera due numeri tra 0 e N-1
 controlla se un arco tra questi due nodi esiste già, sennò lo aggiunge<br>
 
 
-"errori" sono le occasioni in cui manda un messaggio di errore su stderr  
+"errori" sono le occasioni in cui manda un messaggio di errore <br> 
+cioè un messagio su stdout che inizia con "ERROR" 
 
 ---
 
@@ -122,32 +123,48 @@ read(), addArco()... sono applicazioni di esegui(), per specifici comandi usati 
 
 2. Risoluzione sistemi lineari
 
-- crea_sistema <br>
-input: il nodo di input<br>
-output: la matrice dei coefficienti L e il vettore dei termini noti b
-
 - risolvi_sistema<br>
-input: L,b, nodo_in, nodo_out <br>
-output: il voltaggio di ogni nodo x, la resistenza equivalente tra nodi di input e output
-riduce il sistema fissando a 0 il potenziale di nodo_out, in modo da fissare una soluzione unica<br> 
-poi cancella eventuali righe e colonne nulle (causate da semplificazioni effettuate in precedenza), sennò la matrice L è singolare<br>
-risolve con `np.linalg.solve`<br>
-ricrea il vettore dei potenziali completo x, mettendo nan ai nodi ai quali, durante le semplificazioni, ho tolto tutti gli archi
+1- crea la matrice dei coefficienti L e il vettore dei termini noti b<br>  
+2- Fissa a zero il potenziale di nodo_out (in modo da fissare una soluzione unica)<br>
+3- cancella eventuali righe e colonne nulle (causate da semplificazioni effettuate in precedenza), sennò la matrice L è singolare<br>
+4- risolve con `np.linalg.solve`<br>
+e ricrea il vettore dei potenziali completo x, mettendo nan ai nodi ai quali, durante le semplificazioni, ho tolto tutti gli archi<br>
+5- dà in output voltaggio di ogni nodo e resistenza tra nodi di input e
 
-- risolvi<br>
-chiama crea_sistema e risolvi_sistema, così non devo preoccuparmi di passare L e b tra le due funzioni 
-
+- calcola_correnti<br>
+input: voltaggio di ogni nodo<br>
+dopo aver risolto il sistema, calcola la corrente su ogni arco<br>
 
 3. Semplificazioni
 
-- Semplificazione elettrica<br>
+- Semplificazione elettrica (classificazione degli archi)<br>
 input: x, il vettore dei potenziali<br>
-dopo aver risolto il sistema per ottenere x, controlla per ogni arco se il voltaggio dei due nodi è uguale<br>
-se sì, quell'arco non ha corente, posso rimuoverlo, quindi usa la funzione rimuoviArco (lo rimuovo direttamnte sul backend)<br>
+calcolo la corrente su ogni arco, e vedo se è minore di un valore specifico (spiegato nel notebook, una frazione di $I_{in}$)<br>
+se sì, quell'arco non ha corente, posso rimuoverlo, quindi usa la funzione rimuoviArco (lo rimuovo direttamnte dal backend)<br>
 
 - Semplificazione combinatoria<br>
 input: nodi di input e output<br>
 fa eseguire al backend la cancellazione delle foglie tramite il metodo della coda (spiegato sopra)
+
+4. Strategie
+
+le due strategie che mi chiede di confrontare<br>
+misuro anche il tempo necessatrio, con la librera time()<br>
+
+- Strategia A - diretta
+
+1- sistema completo<br>
+2- classificazione archi<br>
+3- infine, risolvo (per controllare che le soluzioni combaciano)
+
+- Strategia B - ibrida
+
+1- semplificazione combinatoria<br>
+2- sistema ridotto<br>
+3- classificazione archi<br>
+4- infine, risolvo (per controllare che le soluzioni combaciano)
+
+
 
 ---
 
@@ -158,8 +175,9 @@ fa eseguire al backend la cancellazione delle foglie tramite il metodo della cod
 
 1- avvia il backend come processo, tramite `subprocess` <br> 
 2- invia un comando al backend tramite stdin<br> 
-3- legge le righe scritte dal backend su stdout fino al marcatore `__END__`<br>
+3- legge le righe scritte dal backend su sdout fino al marcatore `__END__`<br>
 e le restituisce come lista (ogni riga è un elemento)<br>
+ma ,se una riga inizia con ERROR, raise un <br> 
 4- ripete dalla 2 finchè non chiudo il canale di stdin, il che manda un EOF al backend
 
 - backend: <br>  
