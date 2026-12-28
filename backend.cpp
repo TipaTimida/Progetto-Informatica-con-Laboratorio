@@ -26,76 +26,70 @@ bool orientato = false;    // di default, non è orientato (se servità, creerè
 
 
 
+// ============================== MODIFICA GRAFO =======================
 
-// =============================== CREA GRAFO ===========================
-
-void creaGrafoPesato(const string& nomeFile) {
+int aggiungiNodo(const string& nomeNodo) {
+    // Aggiunge un nodo (di cui ho già controllato che il nome non sia un doppione)
     
-    ifstream inputcsv(nomeFile);
-    N=M=0;
+    id[nomeNodo]=N++;
+    nome.push_back(nomeNodo);
+    G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
 
-    // Check: riesco ad aprirlo?
-    if (!inputcsv) {
-        cerr << "Errore: non riesco ad aprire il file" << nomeFile << endl;
-        return;
-    }
-
-    // Tolgo intestazione (chiamata a vuoto)
-    string intestazione;
-    getline(inputcsv, intestazione);
-
-
-    // ------------ Read ----------
-
-    string linea;
-
-    // leggi una linea alla volta
-    while (getline(inputcsv, linea)) {   
-        // cout << linea <<endl;
-        M++;   // conta numero di archi
-
-        stringstream lineacsv(linea);   // leggi come fosse un input stream
-        string campo;
-        int u,v;
-
-        // Nodo 1
-        getline(lineacsv, campo, ',');
-        if (id.count(campo)==0){
-            id[campo]=N++;
-            nome.push_back(campo);
-            G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
-        }
-        u = id[campo];
-        // cout << campo << " " << id[campo] << " " << nome[id[campo]] << endl;
-
-
-        // Nodo 2
-        getline(lineacsv, campo, ',');
-        if (id.count(campo)==0){
-            id[campo]=N++;
-            nome.push_back(campo);
-            G.emplace_back();  // aggiungi vettore vuoto alla fine (per lista di adiacenaz, che compilo dopo)
-
-        }
-        v = id[campo];
-        // cout << campo << " " << id[campo] << " " << nome[id[campo]] << endl;
-
-        // Peso
-        getline(lineacsv, campo, ',');
-        double peso = stod(campo);   // String TO Double
-
-
-        // Lista di adiancenza
-        // cout << u << " " << v << " " << peso << endl;
-        G[u].push_back(make_pair(v,peso));  
-        G[v].push_back(make_pair(u,peso));  
-
-    }
-    // cout << "dimensione: " << N << endl;
-    return;
+    // ritorna il suo indice
+    return N-1;
 }
 
 
+
+bool aggiungiArco(int u, int v, double peso) {
+    // Aggiunge un arco tra u,v (se invece esiste già, non fa niente, NON lo sovrascrive)
+    // ritorna true o false se l'ha aggiunte o no
+
+    // Check se l'arco tra u,v esiste già
+    for (auto it = G[u].begin(); it != G[u].end(); ++it) {
+        if (it->first == v){
+            cerr << "Arco già esistente" << endl;
+            return false;
+        }
+    }
+
+    // Aggiugi arco
+    G[u].push_back(make_pair(v,peso));  
+        if (!orientato)
+        G[v].push_back(make_pair(u,peso));  
+    M++;
+
+    return true;
+}
+
+
+void rimuoviArco(int u, int v) {
+    // cercalo nella lista di adiacenza di u, e se lo trovi eliminalo (non mi interessa il peso)
+    for (auto it = G[u].begin(); it != G[u].end(); ++it) {
+        if (it->first == v) {
+            G[u].erase(it);
+            break;
+        }
+    }
+
+    if (!orientato) {
+        for (auto it = G[v].begin(); it != G[v].end(); ++it) {
+            if (it->first == u) {
+                G[v].erase(it);
+                break;
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+// =============================== LEGGI GRAFO ===========================
 
 
 
@@ -115,6 +109,98 @@ void leggiGrafoPesato() {
     }
     return;
 }
+
+
+
+
+
+
+// ==================== GENERA GRAFO ===============================
+
+
+void creaGrafoPesato(const string& nomeFile) {
+    
+    ifstream inputcsv(nomeFile);
+    N=M=0;
+
+    // Check: riesco ad aprirlo?
+    if (!inputcsv) {
+        cerr << "Errore: non riesco ad aprire il file" << nomeFile << endl;
+        return;
+    }
+
+    // Tolgo intestazione (chiamata a vuoto)
+    string intestazione;
+    getline(inputcsv, intestazione);
+
+
+    // Leggi una linea alla volta
+    string linea;
+    while (getline(inputcsv, linea)) { 
+        
+        stringstream lineacsv(linea);   // leggi come fosse un input stream
+        string campo;
+        int u,v;
+
+        // Nodo 1
+        getline(lineacsv, campo, ',');
+        if (id.count(campo)==0)
+            u = aggiungiNodo(campo);
+        else
+            u = id[campo];
+
+        // Nodo 2
+        getline(lineacsv, campo, ',');
+        if (id.count(campo)==0)
+            v = aggiungiNodo(campo);
+        else
+            v = id[campo];
+
+
+        // Peso
+        getline(lineacsv, campo, ',');
+        double peso = stod(campo);      // String TO Double
+
+        aggiungiArco(u,v,peso);
+    }
+
+    return;
+}
+
+
+
+
+void generaRetePseudocasuale(int n){
+// n: numero di archi casuali da aggiungere
+
+    int u;
+    int v;
+    double peso;
+
+    random_device rd;                // per inizializzare il generatore
+    mt19937 gen(rd()); 
+    uniform_int_distribution<int> distNodi(0, N-1);             // nodi compresi tra 0 e N
+    uniform_real_distribution<double> distPeso(0.0, 1.0);    // pesi compresi tra 0 e 1
+
+    int i = 0;  // lo aumento ogni volta che riesco ad aggiungere un arco
+
+    while (i < n) {   
+        u = distNodi(gen);
+        v = distNodi(gen);
+        peso = distPeso(gen);
+
+        // se l'arco è stato aggiunto correttamente, aumenta il contatore
+        if (aggiungiArco(u,v,peso))
+            i++; 
+    }
+    return;
+}
+
+
+
+
+
+
 
 
 
@@ -180,85 +266,6 @@ void BFS(int s) {
     return;
 
 }
-
-
-
-// ============================== MODIFICA ARCHI =======================
-
-void aggiungiNodo(const string& nodo) {
-    id[nodo]=N++;
-    nome.push_back(nodo);
-    G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
-}
-
-
-void aggiungiArco(int u, int v, double peso) {
-        G[u].push_back(make_pair(v,peso));  
-            if (!orientato)
-            G[v].push_back(make_pair(u,peso));  
-        cout << "Aggiunto arco" << endl;
-}
-
-
-void rimuoviArco(int u, int v) {
-    // cercalo nella lista di adiacenza di u, e se lo trovi eliminalo (non mi interessa il peso)
-    for (auto it = G[u].begin(); it != G[u].end(); ++it) {
-        if (it->first == v) {
-            G[u].erase(it);
-            break;
-        }
-    }
-
-    if (!orientato) {
-        for (auto it = G[v].begin(); it != G[v].end(); ++it) {
-            if (it->first == u) {
-                G[v].erase(it);
-                break;
-            }
-        }
-    }
-}
-
-
-
-void generaRetePseudocasuale(int n){
-// n: numero di archi casuali da aggiungere
-
-    int u;
-    int v;
-    double peso;
-
-    random_device rd;                // per inizializzare il generatore
-    mt19937 gen(rd()); 
-    uniform_int_distribution<int> distNodi(0, N-1);             // nodi compresi tra 0 e N
-    uniform_real_distribution<double> distPeso(0.0, 1.0);    // pesi compresi tra 0 e 1
-
-    int i = 0;  // lo aumento ogni volta che riesco ad aggiungere un arco
-
-    while (i < n) {   
-        u = distNodi(gen);
-        v = distNodi(gen);
-        peso = distPeso(gen);
-
-        bool esiste = false;
-
-        for (auto it = G[u].begin(); it != G[u].end(); ++it) {
-            if (it->first == v) {
-                esiste = true;
-                break;
-            }
-        }
-
-        if (!esiste) {
-            aggiungiArco(u, v, peso);
-            i++;
-        }
-
-    }
-
-    return;
-}
-
 
 // =========== SEMPLIFICAZIONE COMBINATORIA ==============
 
