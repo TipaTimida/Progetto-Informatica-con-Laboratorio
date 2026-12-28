@@ -40,7 +40,7 @@ int aggiungiNodo(const string& nomeNodo) {
 
     // Se il nome è già in uso
     else {
-        cerr << "Questo nome è già in uso" << endl;
+        cout << "ERRORE: Questo nome è già in uso" << endl;
         return -1;
     }
 
@@ -55,7 +55,7 @@ bool aggiungiArco(int u, int v, double peso) {
     // Check se l'arco tra u,v esiste già
     for (auto it = G[u].begin(); it != G[u].end(); ++it) {
         if (it->first == v){
-            cerr << "Arco già esistente" << endl;
+            cout << "ERRORE: Arco tra " << u << " e " << v << "  esiste già" << endl;
             return false;
         }
     }
@@ -95,7 +95,7 @@ void rimuoviArco(int u, int v) {
     }
 
     if (esiste==false)
-        cerr << "Errore: non esiste un aeco tra" << u << " e " << v << endl;
+        cout << "ERRORE: non esiste un arco tra" << u << " e " << v << endl;
 
 
     return;
@@ -104,8 +104,11 @@ void rimuoviArco(int u, int v) {
 
 
 
-
-
+void diventaOrientato(){
+    // Mi permette di orientato
+    orientato = true;
+    return;
+}
 
 
 // =============================== LEGGI GRAFO ===========================
@@ -144,7 +147,7 @@ void creaGrafoPesato(const string& nomeFile) {
 
     // Check: riesco ad aprirlo?
     if (!inputcsv) {
-        cerr << "Errore: non riesco ad aprire il file" << nomeFile << endl;
+        cout << "ERRORE: non riesco ad aprire il file" << nomeFile << endl;
         return;
     }
 
@@ -370,9 +373,10 @@ void functionCaller(const string& funzione, const string& args){
         generaRetePseudocasuale(stoi(args));
     else if (funzione=="ADD-NODO")
         aggiungiNodo(args);
-
+    else if (funzione=="ORIENTA")
+        diventaOrientato();
     else
-        cerr << "Errore: la funzione  " << funzione << "  non esiste" << endl;
+        cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
     
     return;
 

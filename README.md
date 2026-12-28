@@ -90,6 +90,9 @@ cosa fa: aggiunge il numero di archi richiesto ad una rete esistente, senza aggi
 funzionamento: usando un generatore pseudocasuale, genera due numeri tra 0 e N-1 (i nodi) e un numero tra 0 e 1 (il peso), seguendo una distribuzione uniforme<br>
 controlla se un arco tra questi due nodi esiste già, sennò lo aggiunge<br>
 
+12. diventaOrientato<br>
+cambia la variabile orientato da false a true<br>
+così, da ora in poi posso cancellare solo una direzione degli archi<br>
 
 "errori" sono le occasioni in cui manda un messaggio di errore <br> 
 cioè un messagio su stdout che inizia con "ERROR" 
