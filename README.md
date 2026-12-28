@@ -96,27 +96,58 @@ controlla se un arco tra questi due nodi esiste già, sennò lo aggiunge<br>
 ---
 
 ## Frontend
+
 linguaggio: python su un Jupyter notebook <br> 
-cosa fa: genera le istanze, risolve i sistemi lineari
 
-1. Risoluzione sistema lineare input: il file csv che contiene il circuito da risolvere, e i nodi di input e output <br>
-cosa stampa: il voltaggio ad ogni nodo, la resistenza equivalente tra i due nodi <br>
-funzionamento: tramite la creazione del grafo, ottengo i dati per costruire la matrice L (spiegato nel notebook) <br>
-la riduco fissando a 0 il potenziale del nodo di output <br> 
-poi cancello le righe e colonne con tutti 0, sennò la matrice è singolare e non posso risolvere<br>
-risolvo con `np.linalg.solve`<br>
-infine ricreo il vettore dei potenziali con i nomi originali dei nodi
+come funziona: <br>
+Ho creato una classe Grafo, le cui istanze sono processi del backend<br>
+i suoi metodi mi permettono di modificare il grafo (comunicando col backend), o di eseguirci operazioni nel frontend, come risolvere il problema lineare associato
+
+1. Operazioni sul grafo (Comunicazione col backend)
+
+- `__init__` <br>
+input: il file csv col grafo da creare<br >
+instaura la connessione col backend, e usa il comando di creazione del grafo<br>
+
+- close<br> 
+chiude il processo
+
+- esegui<br>
+input: il comando da eseguire
+manda il comando al backend su stdin<br> 
+restituisce la risposta ricevuta su stdout, rilevando la presenza del marcatore di fine o di errori<br>
+
+- comandi per eseguire operazioni sul grafo: <br>
+read(), addArco()... sono applicazioni di esegui(), per specifici comandi usati spesso
+
+2. Risoluzione sistemi lineari
+
+- crea_sistema <br>
+input: il nodo di input<br>
+output: la matrice dei coefficienti L e il vettore dei termini noti b
+
+- risolvi_sistema<br>
+input: L,b, nodo_in, nodo_out <br>
+output: il voltaggio di ogni nodo x, la resistenza equivalente tra nodi di input e output
+riduce il sistema fissando a 0 il potenziale di nodo_out, in modo da fissare una soluzione unica<br> 
+poi cancella eventuali righe e colonne nulle (causate da semplificazioni effettuate in precedenza), sennò la matrice L è singolare<br>
+risolve con `np.linalg.solve`<br>
+ricrea il vettore dei potenziali completo x, mettendo nan ai nodi ai quali, durante le semplificazioni, ho tolto tutti gli archi
+
+- risolvi<br>
+chiama crea_sistema e risolvi_sistema, così non devo preoccuparmi di passare L e b tra le due funzioni 
 
 
-2. Semplificazione elettrica<br> 
-dopo aver risolto il sistema, controlla per ogni arco se il voltaggio due due nodi è uguale<br>
-se sì, quell'arco non ha corente, posso rimuoverlo -> cioè modifico le liste di adiacenza nel backend<br>
-poi risolvo il nuovo grafo<br>
-poi elimino i nodi sconnessi con quello di partenza e risolvo il nuovo grafo<br> test: l'ho provato sul grafo dato come esempio nel testo dell'esame, e funziona
+3. Semplificazioni
 
-3. Semplificazione combinatoria<br>
-per la ricerca delle foglie, ho implementato sia il metodo di scansioni ripetute che della coda<br>
-nel notebook è spiegata la complessità di entrambi
+- Semplificazione elettrica<br>
+input: x, il vettore dei potenziali<br>
+dopo aver risolto il sistema per ottenere x, controlla per ogni arco se il voltaggio dei due nodi è uguale<br>
+se sì, quell'arco non ha corente, posso rimuoverlo, quindi usa la funzione rimuoviArco (lo rimuovo direttamnte sul backend)<br>
+
+- Semplificazione combinatoria<br>
+input: nodi di input e output<br>
+fa eseguire al backend la cancellazione delle foglie tramite il metodo della coda (spiegato sopra)
 
 ---
 
@@ -140,6 +171,7 @@ se non riconosce la mnemonica, mi dà un messaggio di errore su cerr<br>
 4- quando legge EOF su stdin (cioè quando il frontend chiude il canale), il processo termina
 
 - nota: <br>
+
 all'inizio avevo usato `communicate()`, ma poi l'ho sostituito con `.stdin.write(...)`e `flush()`<br>
 così la memoria del backend persiste, posso mandare diversi comandi senza dover ricreare il grafo (utile ad esempio per modificare gli archi)<br>
 
