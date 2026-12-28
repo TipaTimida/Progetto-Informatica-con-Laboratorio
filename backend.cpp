@@ -9,19 +9,17 @@
 
 using namespace std;
 
-using Arco = pair<int, double>;   // prossimo nodo, peso
-using GrafoPesato = vector<vector<Arco>>;   
-// è un vettore di vettori: ogni vettore è una lista di adianceza, e ogni suo elemento è una dupla (nodo, peso)
+using Arco = pair<int, double>;                          // prossimo nodo, peso
+using GrafoPesato = vector<vector<Arco>>;                // è un vettore di vettori: ogni vettore è una lista di adianceza, e ogni suo elemento è una dupla (nodo, peso)
 GrafoPesato G;
 
 vector<string> nome;                  // stringa nome del nodo -> identificatore int
 unordered_map<string, int> id;        // identificatore int -> stringa nome del nodo
-int N;                                // numero di nodi (anche cancellati)
+
+int N;        // numero di nodi (anche isolati)
 int M;        // numero di archi
             
-
-
-bool orientato = false;    // di default, non è orientato (se servità, creerè una funzione per modificarlo)         
+bool orientato = false;    // di default, non è orientato (se servirà, creerò una funzione per modificarlo)         
 
 
 
@@ -29,14 +27,23 @@ bool orientato = false;    // di default, non è orientato (se servità, creerè
 // ============================== MODIFICA GRAFO =======================
 
 int aggiungiNodo(const string& nomeNodo) {
-    // Aggiunge un nodo (di cui ho già controllato che il nome non sia un doppione)
     
-    id[nomeNodo]=N++;
-    nome.push_back(nomeNodo);
-    G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
+    // Se il nome non è già in uso
+    if(id.count(nomeNodo)==0){
+        id[nomeNodo]=N++;
+        nome.push_back(nomeNodo);
+        G.emplace_back();  // aggiungi vettore vuoto alla fine (N-esimo vettore della lista di adiacenza)
 
-    // ritorna il suo indice
-    return N-1;
+        // ritorna il suo indice
+        return N-1;
+    }
+
+    // Se il nome è già in uso
+    else {
+        cerr << "Questo nome è già in uso" << endl;
+        return -1;
+    }
+
 }
 
 
@@ -64,10 +71,15 @@ bool aggiungiArco(int u, int v, double peso) {
 
 
 void rimuoviArco(int u, int v) {
+
+    bool esiste = false;
+
     // cercalo nella lista di adiacenza di u, e se lo trovi eliminalo (non mi interessa il peso)
     for (auto it = G[u].begin(); it != G[u].end(); ++it) {
         if (it->first == v) {
             G[u].erase(it);
+            esiste=true;
+            M--;
             break;
         }
     }
@@ -76,10 +88,17 @@ void rimuoviArco(int u, int v) {
         for (auto it = G[v].begin(); it != G[v].end(); ++it) {
             if (it->first == u) {
                 G[v].erase(it);
+                M--;
                 break;
             }
         }
     }
+
+    if (esiste==false)
+        cerr << "Errore: non esiste un aeco tra" << u << " e " << v << endl;
+
+
+    return;
 }
 
 
@@ -155,7 +174,6 @@ void creaGrafoPesato(const string& nomeFile) {
             v = aggiungiNodo(campo);
         else
             v = id[campo];
-
 
         // Peso
         getline(lineacsv, campo, ',');
@@ -318,11 +336,11 @@ void cancellaFoglieCoda(int& nodoIn, int& nodoOut){
 
 void functionCaller(const string& funzione, const string& args){
     if (funzione=="CREATE")
-        creaGrafoPesato(args);  // args è il filename
+        creaGrafoPesato(args);     // args è il filename
     else if (funzione=="READ")
         leggiGrafoPesato();
     else if (funzione=="BFS")
-        BFS(stoi(args));  // string to integer, it's the starting node
+        BFS(stoi(args));           // string to integer, it's the starting node
     else if (funzione=="ADD-ARCO"){
         stringstream input(args);
         int u, v;
@@ -348,7 +366,7 @@ void functionCaller(const string& funzione, const string& args){
         input >> u >> v;
         cancellaFoglieCoda(u, v);
     }
-    else if (funzione=="GENERA-RETE-RANDOM")
+    else if (funzione=="ADD-ARCO-RANDOM")
         generaRetePseudocasuale(stoi(args));
     else if (funzione=="ADD-NODO")
         aggiungiNodo(args);
