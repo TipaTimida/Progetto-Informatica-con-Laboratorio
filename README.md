@@ -25,7 +25,7 @@ ascolta l'input stream, passa le istruzioni ricevute dal frontend al functionCal
 spiegata meglio alla sezione sulla comunicazione tra backend e frontend
 
 2. functionCaller<br>
-identifica dalla mnemonica la funzione da eseguire, le passa i parametri, e cronometra la sua durata<br>
+identifica dalla mnemonica la funzione da eseguire, le passa i parametri<br>
 spiegata meglio alla sezione sulla comunicazione tra backend e frontend
 errori: la mnemonica usata non esiste
 
@@ -106,6 +106,23 @@ dopo aver esaminati tutti questi nodi e acmbiano i gradi dei loro vicini, si seg
 
 "errori" sono le occasioni in cui manda un messaggio di errore <br> 
 cioè un messagio su stdout che inizia con "ERROR" 
+
+
+#### Cronometrare gli algoritmi:<br>
+ho creato una classe Cronometro
+
+come è fatta: <br>
+ha solo 2 metodi<br>   
+creazione: prende il tempo corrente<br>  
+distruzione: prende il tempo corrente, gli sottrae quelli di creazione e stampa su stdout il risultato<br>  
+
+come la uso: <br>
+istanzio un oggeto cronoetro all'inizio delle funzioni che voglio cronometrare (cioè gli algoritmi: BFS, riduzione combinatoria, livelli...)<br>
+quando la funzione finsice, il cronometro viene distrutto e mi dice il tempo
+
+eccezione:<br>
+la semplificazione elettrica è gestita da python, perchè è lui che comunica quali archi cancellare, dopo aver risolto il sistema<br> 
+quindi quella è cronometrara dal frontend, non dal backend
 
 ---
 

@@ -28,6 +28,27 @@ bool orientato = false;    // di default, non è orientato (se servirà, creerò
 
 
 
+// ============================== CRONOMETRA ALGORITMI =======================
+
+
+class Cronometro {
+private:
+    chrono::high_resolution_clock::time_point inizio;
+
+public:
+    Cronometro() {
+        inizio = chrono::high_resolution_clock::now();
+    }
+
+    ~Cronometro() {
+        auto stop = chrono::high_resolution_clock::now();
+        auto durata = chrono::duration_cast<chrono::microseconds>(stop - inizio);
+
+        cout << "Durata: " << durata.count() << " microsecondi" << endl;
+    }
+};
+
+
 // ============================== MODIFICA GRAFO =======================
 
 int aggiungiNodo(const string& nomeNodo) {
@@ -264,6 +285,8 @@ bool connesso;
 
 void BFS(int s) {
     /* s = starting node (il suo id) */
+    
+    Cronometro foo;  // un nome a caso, non importa
 
     // inizializza tutto a non visitato
     for (auto u = 0; u < N; ++u) {
@@ -322,6 +345,8 @@ void BFS(int s) {
 
 void cancellaFoglieScansioniRipetute(int& nodoIn, int& nodoOut){
 
+    Cronometro foo;  // un nome a caso, non importa
+
     bool ripeti=true;
     while (ripeti){
         ripeti=false;
@@ -339,6 +364,8 @@ void cancellaFoglieScansioniRipetute(int& nodoIn, int& nodoOut){
 
 
 void cancellaFoglieCoda(int& nodoIn, int& nodoOut){
+
+    Cronometro foo;  // un nome a caso, non importa
 
     queue<int> coda;    
 
@@ -359,6 +386,7 @@ void cancellaFoglieCoda(int& nodoIn, int& nodoOut){
         if (G[v].size() == 1 && v != nodoIn && v != nodoOut)
         coda.push(v);
         }
+    
     return;
 
 }    
@@ -367,6 +395,8 @@ void cancellaFoglieCoda(int& nodoIn, int& nodoOut){
 
 void ordineTopologico(){
     
+    Cronometro foo;  // un nome a caso, non importa
+
     queue<int> coda; 
     vector<int> grado(N, 0);  
     vector<int> ordine;                  
@@ -426,6 +456,8 @@ void ordineTopologico(){
 void disposizioneLivelli(){
     // Simile all'ordinamento normale, ma prima di ricominciare a leggere la coda, aumenta il livello 
        
+    Cronometro foo;  // un nome a caso, non importa
+
     queue<int> coda;
     vector<int> grado(N, 0);  
     vector<vector<int>> livelli;     // ogni vettore contiene tutti i nodi di quel livello                
@@ -485,17 +517,17 @@ void disposizioneLivelli(){
             cout << u << ' ';
         cout << '\n';
     }
+
+        
     return; 
 }
+
 
 
 // =============== HANDLER ============================
 
 void functionCaller(const string& funzione, const string& args){
-    // Esegue la funzione richiesta e la cronometra
-
-    auto start = chrono::high_resolution_clock::now();  // tempo d'inizio
-
+    // Esegue la funzione richiesta
 
     if (funzione=="CREATE")
         creaGrafoPesato(args);     // args è il filename
@@ -545,11 +577,6 @@ void functionCaller(const string& funzione, const string& args){
 
     else
         cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
-    
-    auto stop = chrono::high_resolution_clock::now();    // tempo di fine
-    auto durata = chrono::duration_cast<chrono::microseconds>(stop - start);
-
-    cout << "Durata: " << durata.count() << " microsecondi" << endl;
 
     return;
 
