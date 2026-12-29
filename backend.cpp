@@ -6,8 +6,8 @@
 #include <unordered_map>
 #include <queue>     // queue per la BFS
 #include <random>
-// per misurare i tempi di esecuzione
-#include <chrono>
+#include <chrono>    // per misurare i tempi di esecuzione
+
 
 
 using namespace std;
@@ -22,7 +22,8 @@ unordered_map<string, int> id;        // identificatore int -> stringa nome del 
 int N;        // numero di nodi (anche isolati)
 int dim;      // numero di nodi in uso
 int M;        // numero di archi
-            
+vector<int> nodiCancellati;
+
 bool orientato = false;    // di default, non è orientato (se servirà, creerò una funzione per modificarlo)         
 
 
@@ -120,10 +121,16 @@ void rimuoviArco(int u, int v) {
     }
 
     // Controlla se un nodo è diventato isolato, se sì diminuisci la dimensione
-    if (G[u].size()==0)
+    if (G[u].size()==0){
+        nodiCancellati.push_back(u);
+
         dim--;
-    if (G[v].size()==0)
+    }
+
+    if (G[v].size()==0) {
+        nodiCancellati.push_back(v);
         dim--;
+    }
     
 
     if (esiste==false)
@@ -148,6 +155,21 @@ void dimensione(){
     return;
 }
 
+void nodiTotali(){
+    cout << N << endl;
+    return;
+}
+
+void lsNodiCancellati(){
+    // Stampa la lista di nodi cancellati durante le semplificazioni (cioè isolati, non più legati a nessun altro)
+    for (int u : nodiCancellati)
+        cout << u << ' ';
+    cout << endl;
+
+    return;
+}
+
+
 void numeroArchi(){
     cout << M << endl;
     return;
@@ -161,8 +183,6 @@ void leggiGrafoPesato() {
     int v;
     double peso;
 
-    cout << "Dimensione: " << N << endl;
-    
     for (int u = 0; u < N; ++u) {
         for (auto it = G[u].begin(); it != G[u].end(); ++it) {
             v = it->first;  
@@ -574,6 +594,11 @@ void functionCaller(const string& funzione, const string& args){
         dimensione();
     else if (funzione=="CONTA-ARCHI")
         numeroArchi();
+    else if (funzione=="CONTA-NODI")
+        nodiTotali();
+    else if (funzione=="NODI-CANCELLATI")
+        lsNodiCancellati();
+
 
     else
         cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
