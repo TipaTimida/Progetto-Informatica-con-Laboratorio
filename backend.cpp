@@ -6,6 +6,9 @@
 #include <unordered_map>
 #include <queue>     // queue per la BFS
 #include <random>
+// per misurare i tempi di esecuzione
+#include <chrono>
+
 
 using namespace std;
 
@@ -17,7 +20,7 @@ vector<string> nome;                  // stringa nome del nodo -> identificatore
 unordered_map<string, int> id;        // identificatore int -> stringa nome del nodo
 
 int N;        // numero di nodi (anche isolati)
-int dim;    // numero di nodi in uso
+int dim;      // numero di nodi in uso
 int M;        // numero di archi
             
 bool orientato = false;    // di default, non è orientato (se servirà, creerò una funzione per modificarlo)         
@@ -89,7 +92,6 @@ void rimuoviArco(int u, int v) {
         for (auto it = G[v].begin(); it != G[v].end(); ++it) {
             if (it->first == u) {
                 G[v].erase(it);
-                M--;
                 esiste=true;
                 break;
             }
@@ -116,11 +118,17 @@ void rimuoviArco(int u, int v) {
 void diventaOrientato(){
     // Mi permette di orientato
     orientato = true;
+    M*=2;   // conto gli archi in entrambi i versi
     return;
 }
 
 void dimensione(){
     cout << dim << endl;
+    return;
+}
+
+void numeroArchi(){
+    cout << M << endl;
     return;
 }
 
@@ -481,10 +489,14 @@ void disposizioneLivelli(){
 }
 
 
-
 // =============== HANDLER ============================
 
 void functionCaller(const string& funzione, const string& args){
+    // Esegue la funzione richiesta e la cronometra
+
+    auto start = chrono::high_resolution_clock::now();  // tempo d'inizio
+
+
     if (funzione=="CREATE")
         creaGrafoPesato(args);     // args è il filename
     else if (funzione=="READ")
@@ -528,9 +540,17 @@ void functionCaller(const string& funzione, const string& args){
         disposizioneLivelli();
     else if (funzione=="DIMENSIONE")
         dimensione();
+    else if (funzione=="CONTA-ARCHI")
+        numeroArchi();
+
     else
         cout << "ERRORE: la funzione  " << funzione << "  non esiste" << endl;
     
+    auto stop = chrono::high_resolution_clock::now();    // tempo di fine
+    auto durata = chrono::duration_cast<chrono::microseconds>(stop - start);
+
+    cout << "Durata: " << durata.count() << " microsecondi" << endl;
+
     return;
 
 }       

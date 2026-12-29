@@ -25,7 +25,7 @@ ascolta l'input stream, passa le istruzioni ricevute dal frontend al functionCal
 spiegata meglio alla sezione sulla comunicazione tra backend e frontend
 
 2. functionCaller<br>
-identifica dalla mnemonica la funzione da eseguire e passa i parametri<br>
+identifica dalla mnemonica la funzione da eseguire, le passa i parametri, e cronometra la sua durata<br>
 spiegata meglio alla sezione sulla comunicazione tra backend e frontend
 errori: la mnemonica usata non esiste
 
